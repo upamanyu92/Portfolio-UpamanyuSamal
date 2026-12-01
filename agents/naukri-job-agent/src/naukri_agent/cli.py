@@ -3,13 +3,30 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import os
+from pathlib import Path
 
 from . import runner
 from .config import Policy, Runtime
 from .store import Store
 
 
+def _load_dotenv() -> None:
+    """Minimal .env loader (no extra dependency). Real env vars win."""
+    f = Path(__file__).resolve().parents[2] / ".env"
+    if not f.exists():
+        return
+    for line in f.read_text().splitlines():
+        line = line.split(" #")[0].strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1)
+            v = v.strip().strip("\"'")
+            if v:
+                os.environ.setdefault(k.strip(), os.path.expanduser(v) if v.startswith("~") else v)
+
+
 def main() -> None:
+    _load_dotenv()
     ap = argparse.ArgumentParser(prog="naukri-agent")
     sub = ap.add_subparsers(dest="cmd", required=True)
     for c in ("hunt", "apply", "manage", "pending", "status"):

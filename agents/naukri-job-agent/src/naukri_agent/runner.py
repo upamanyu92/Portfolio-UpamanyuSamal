@@ -66,11 +66,20 @@ async def _run(cycle: str, prompt: str, policy: Policy, rt: Runtime, store: Stor
         max_turns=60,
     )
     out: list[str] = []
+    error: str | None = None
+    # Drain the whole stream before raising; raising mid-iteration causes a noisy
+    # "aclose(): asynchronous generator is already running" on top of the real error.
     async for msg in query(prompt=prompt, options=options):
         if isinstance(msg, AssistantMessage):
             out += [b.text for b in msg.content if isinstance(b, TextBlock)]
         elif isinstance(msg, ResultMessage) and msg.is_error:
-            raise RuntimeError(f"agent run failed: {msg.result}")
+            error = str(msg.result)
+    if error:
+        hint = ""
+        if "Not logged in" in error:
+            hint = (" Claude auth is missing: set ANTHROPIC_API_KEY in .env, or run `claude` "
+                    "once and use /login.")
+        raise SystemExit(f"agent run failed: {error}.{hint}")
     return "\n".join(out)
 
 
