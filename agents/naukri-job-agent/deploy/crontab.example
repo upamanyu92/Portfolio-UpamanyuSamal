@@ -1,0 +1,5 @@
+# Run on the always-on machine that holds the Naukri Chrome profile (needs a display or Xvfb).
+# Hunt weekday mornings -> you get a Telegram list; approve; apply runs after.
+17 8  * * 1-5  cd ~/portfolio/agents/naukri-job-agent && . .venv/bin/activate && set -a && . ./.env && set +a && naukri-agent hunt   >> state/cron.log 2>&1
+47 10 * * 1-5  cd ~/portfolio/agents/naukri-job-agent && . .venv/bin/activate && set -a && . ./.env && set +a && naukri-agent apply  >> state/cron.log 2>&1
+23 18 * * *    cd ~/portfolio/agents/naukri-job-agent && . .venv/bin/activate && set -a && . ./.env && set +a && naukri-agent manage >> state/cron.log 2>&1

@@ -1,0 +1,13 @@
+# Copy to policy.yaml (gitignored) and edit. Never commit the real one: this repo is public.
+keywords: ["senior software engineer", "solutions architect"]
+locations: ["Bengaluru", "Remote"]
+min_salary_lpa: 30
+blocked_companies: []
+blocked_title_terms: ["intern", "trainee"]
+min_fit_score: 75          # only propose jobs at or above this
+auto_apply_min_fit: null   # e.g. 90 to auto-approve very strong matches; null = always ask
+max_proposals_per_run: 10
+max_applies_per_day: 10    # hard cap, enforced in code
+min_seconds_between_applies: 45
+follow_up_after_days: 7
+model: claude-sonnet-5-5
