@@ -26,6 +26,6 @@ CHATBOT = "[class*='chatbot'], [class*='chatBot'], .chatbot_Drawer"
 SUCCESS_TEXT = r"successfully applied|you have applied|application sent"
 
 # Auth
-AUTH_COOKIE = "nauk_at"  # JWT cookie set after login (per naukri-mcp README)
+AUTH_COOKIE = "nauk_at"  # session JWT cookie set after login (unverified: confirm with `probe`)
 LOGIN_URL = "https://www.naukri.com/nlogin/login"
 HOME_URL = "https://www.naukri.com/"
