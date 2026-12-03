@@ -1,4 +1,4 @@
-"""naukri-agent {hunt|pending|approve|reject|apply|manage|status}"""
+"""naukri-agent {login|probe|hunt|pending|approve|reject|apply|manage|status}"""
 from __future__ import annotations
 
 import argparse
@@ -25,11 +25,33 @@ def _load_dotenv() -> None:
                 os.environ.setdefault(k.strip(), os.path.expanduser(v) if v.startswith("~") else v)
 
 
+async def _login(rt: Runtime) -> None:
+    from .browser import Naukri
+    async with Naukri(rt.profile_dir) as n:
+        print("A browser window opened. Sign in to Naukri there (Google/email/OTP). Waiting up to 5 min...")
+        ok = await n.login_interactive()
+        print("Logged in. Session saved." if ok else "Timed out waiting for login.")
+
+
+async def _probe(policy: Policy, rt: Runtime) -> None:
+    """Check which selectors in selectors.py match the live site. Writes state/probe/."""
+    import json
+    from .browser import Blocked, Naukri
+    async with Naukri(rt.profile_dir) as n:
+        try:
+            res = await n.probe(policy.keywords[0], (policy.locations or [""])[0], rt.state_dir / "probe")
+        except Blocked as e:
+            print(f"BLOCKED: {e}")
+            return
+        print(json.dumps(res, indent=2))
+        print("Screenshot + HTML saved in", rt.state_dir / "probe")
+
+
 def main() -> None:
     _load_dotenv()
     ap = argparse.ArgumentParser(prog="naukri-agent")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for c in ("hunt", "apply", "manage", "pending", "status"):
+    for c in ("login", "probe", "hunt", "apply", "manage", "pending", "status"):
         sub.add_parser(c)
     for c in ("approve", "reject"):
         p = sub.add_parser(c)
@@ -53,7 +75,13 @@ def main() -> None:
         print(f"{args.cmd}d {len(args.job_ids)} job(s)")
         return
 
+    if args.cmd == "login":
+        asyncio.run(_login(rt))
+        return
     policy = Policy.load()
+    if args.cmd == "probe":
+        asyncio.run(_probe(policy, rt))
+        return
     fn = {"hunt": runner.hunt, "apply": runner.apply_approved, "manage": runner.manage}[args.cmd]
     asyncio.run(fn(policy, rt, store))
 

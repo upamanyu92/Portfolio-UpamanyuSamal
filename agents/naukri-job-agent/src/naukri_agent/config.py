@@ -24,7 +24,10 @@ class Policy:
     min_fit_score: int = 75          # propose only jobs scoring >= this
     auto_apply_min_fit: int | None = None  # None = always require human approval
     max_proposals_per_run: int = 10
-    max_applies_per_day: int = 10    # hard cap, enforced in code (guard.py)
+    max_candidates_per_run: int = 20  # jobs opened + scored per hunt
+    search_pages: int = 1
+    profile_summary: str = ""        # short resume/skills summary used for fit scoring
+    max_applies_per_day: int = 10    # hard cap, enforced in code (limits.py)
     min_seconds_between_applies: int = 45
     follow_up_after_days: int = 7
     model: str = "claude-sonnet-5-5"
@@ -43,16 +46,16 @@ class Policy:
 
 @dataclass
 class Runtime:
-    """Where the Naukri MCP server lives and where state is kept."""
+    """Where state (DB + browser profile) is kept."""
 
-    naukri_mcp_dir: Path = field(
-        default_factory=lambda: Path(os.environ.get("NAUKRI_MCP_DIR", "~/naukri-mcp")).expanduser()
-    )
-    python: str = field(default_factory=lambda: os.environ.get("NAUKRI_MCP_PYTHON", "python"))
     state_dir: Path = field(
-        default_factory=lambda: Path(os.environ.get("NAUKRI_AGENT_STATE", ROOT / "state"))
+        default_factory=lambda: Path(os.environ.get("NAUKRI_AGENT_STATE", ROOT / "state")).expanduser()
     )
 
     @property
     def db_path(self) -> Path:
         return self.state_dir / "agent.db"
+
+    @property
+    def profile_dir(self) -> Path:
+        return self.state_dir / "chrome-profile"

@@ -1,3 +1,4 @@
 claude-agent-sdk
+playwright
 pyyaml
 pytest

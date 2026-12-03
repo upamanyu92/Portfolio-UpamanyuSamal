@@ -4,9 +4,15 @@ locations: ["Bengaluru", "Remote"]
 min_salary_lpa: 30
 blocked_companies: []
 blocked_title_terms: ["intern", "trainee"]
+# Short summary Claude uses to score fit. Keep it factual; don't paste personal contact details.
+profile_summary: >
+  10+ years in enterprise software. Strong in Python, Java, cloud architecture, AI/LLM systems.
+  Targeting senior IC / architect roles.
 min_fit_score: 75          # only propose jobs at or above this
 auto_apply_min_fit: null   # e.g. 90 to auto-approve very strong matches; null = always ask
 max_proposals_per_run: 10
+max_candidates_per_run: 20 # jobs opened and scored per hunt
+search_pages: 1
 max_applies_per_day: 10    # hard cap, enforced in code
 min_seconds_between_applies: 45
 follow_up_after_days: 7

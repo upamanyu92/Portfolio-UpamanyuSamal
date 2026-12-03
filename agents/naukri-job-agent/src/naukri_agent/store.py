@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS proposals (
     job_id TEXT PRIMARY KEY,
     title TEXT, company TEXT, location TEXT,
     fit_score INTEGER, reasoning TEXT, url TEXT,
-    status TEXT NOT NULL DEFAULT 'pending',   -- pending|approved|rejected|applied|failed
+    status TEXT NOT NULL DEFAULT 'pending',   -- pending|approved|rejected|applied|manual|external|failed|skipped
     created_at REAL NOT NULL, updated_at REAL NOT NULL
 );
 CREATE TABLE IF NOT EXISTS applies (
@@ -33,15 +33,15 @@ class Store:
         self.db.executescript(SCHEMA)
 
     # proposals ------------------------------------------------------------
-    def add_proposals(self, items: list[dict]) -> int:
+    def add_proposals(self, items: list[dict], status: str = "pending") -> int:
         """Insert new proposals; never resurrects a job we've already seen."""
         now, added = time.time(), 0
         for p in items:
             cur = self.db.execute(
                 "INSERT OR IGNORE INTO proposals(job_id,title,company,location,fit_score,"
-                "reasoning,url,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)",
+                "reasoning,url,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
                 (str(p["job_id"]), p.get("title"), p.get("company"), p.get("location"),
-                 p.get("fit_score"), p.get("reasoning"), p.get("url"), now, now),
+                 p.get("fit_score"), p.get("reasoning"), p.get("url"), status, now, now),
             )
             added += cur.rowcount
         self.db.commit()
@@ -91,3 +91,11 @@ class Store:
             (cycle, int(ok), summary if isinstance(summary, str) else json.dumps(summary), time.time()),
         )
         self.db.commit()
+
+    def stale_applied(self, older_than_days: int) -> list[sqlite3.Row]:
+        cutoff = time.time() - older_than_days * 86400
+        return self.db.execute(
+            "SELECT p.*, MAX(a.ts) AS applied_ts FROM proposals p JOIN applies a ON a.job_id=p.job_id "
+            "WHERE a.ok=1 AND p.status='applied' GROUP BY p.job_id HAVING applied_ts<? "
+            "ORDER BY applied_ts", (cutoff,),
+        ).fetchall()
